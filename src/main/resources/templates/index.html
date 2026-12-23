@@ -1,37 +1,233 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hello Render!</title>
+    <meta name="theme-color" content="#f6f5ef">
+    <title>오늘 뭐 먹지? — Lunch Mate</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --ink: #202b24;
+            --muted: #778078;
+            --green: #315d43;
+            --green-dark: #244a34;
+            --lime: #d8ed9a;
+            --paper: #f6f5ef;
+            --line: #e7e8df;
+            --white: #fff;
+            --orange: #f2a66a;
+        }
         * { box-sizing: border-box; }
         body {
-            margin: 0;
-            min-height: 100vh;
-            display: grid;
-            place-items: center;
-            background: #f5f7fb;
-            color: #172033;
-            font-family: Arial, Helvetica, sans-serif;
+            margin: 0; min-height: 100vh; color: var(--ink);
+            background: var(--paper);
+            font-family: 'DM Sans', 'Noto Sans KR', sans-serif;
         }
-        main {
-            padding: 3rem 4rem;
-            text-align: center;
-            background: #fff;
-            border: 1px solid #e6eaf0;
-            border-radius: 18px;
-            box-shadow: 0 16px 40px rgba(20, 35, 60, .08);
+        button, input, textarea { font: inherit; }
+        .page { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 28px 0 64px; }
+        header { display: flex; align-items: center; justify-content: space-between; }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.5px; }
+        .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: var(--green); color: var(--lime); font-size: 19px; }
+        .top-note { color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .08em; }
+        .hero { text-align: center; padding: 72px 0 42px; }
+        .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--green); background: #e9efdf; border-radius: 99px; padding: 8px 13px; font-size: 12px; font-weight: 800; letter-spacing: .06em; }
+        .eyebrow i { width: 7px; height: 7px; border-radius: 50%; background: #76a35f; }
+        h1 { margin: 19px 0 12px; font-size: clamp(38px, 6vw, 66px); line-height: 1.12; letter-spacing: -.065em; font-weight: 900; }
+        h1 span { color: var(--green); }
+        .hero p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
+        .layout { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 20px; align-items: start; }
+        .panel { background: var(--white); border: 1px solid var(--line); border-radius: 24px; padding: 28px; box-shadow: 0 12px 35px rgba(38, 53, 40, .035); }
+        .panel-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .panel-heading h2 { margin: 0; font-size: 19px; letter-spacing: -.04em; }
+        .step { color: #9aa198; font-size: 11px; font-weight: 800; letter-spacing: .1em; }
+        .field { margin-bottom: 21px; }
+        .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        label { font-size: 13px; font-weight: 800; }
+        .hint { color: #9aa198; font-size: 11px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { border: 1px solid var(--line); background: #fff; color: #606b62; border-radius: 999px; padding: 9px 13px; font-size: 12px; cursor: pointer; transition: .18s ease; }
+        .chip:hover { border-color: #9cb59b; transform: translateY(-1px); }
+        .chip.active { color: var(--green-dark); background: #edf3e7; border-color: #a9c19e; font-weight: 800; }
+        input, textarea { width: 100%; border: 1px solid var(--line); background: #fbfbf8; border-radius: 12px; padding: 12px 14px; color: var(--ink); outline: none; font-size: 13px; transition: border .2s, box-shadow .2s; }
+        input:focus, textarea:focus { border-color: #8aa78d; box-shadow: 0 0 0 3px rgba(91, 132, 94, .1); }
+        textarea { resize: vertical; min-height: 74px; }
+        .submit { width: 100%; border: 0; border-radius: 14px; padding: 16px 18px; margin-top: 5px; display: flex; align-items: center; justify-content: center; gap: 10px; color: #f7f9ef; background: var(--green); font-size: 14px; font-weight: 800; cursor: pointer; transition: .2s ease; }
+        .submit:hover { background: var(--green-dark); transform: translateY(-2px); box-shadow: 0 9px 20px rgba(49, 93, 67, .18); }
+        .submit:disabled { opacity: .65; cursor: wait; transform: none; }
+        .result-panel { min-height: 520px; background: #e9eddf; border: 1px solid #dfe5d5; position: relative; overflow: hidden; }
+        .result-panel:after { content: '✳'; position: absolute; right: -17px; top: 25px; color: rgba(49, 93, 67, .07); font-size: 160px; line-height: 1; pointer-events: none; }
+        .result-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+        .result-top h2 { margin: 0; font-size: 19px; letter-spacing: -.04em; }
+        .ai-tag { background: rgba(49, 93, 67, .1); color: var(--green); border-radius: 99px; padding: 7px 10px; font-size: 10px; font-weight: 800; letter-spacing: .08em; }
+        .empty { min-height: 405px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; z-index: 1; }
+        .bowl { width: 112px; height: 112px; display: grid; place-items: center; border-radius: 38px; background: rgba(255,255,255,.58); font-size: 55px; transform: rotate(-7deg); margin-bottom: 22px; }
+        .empty strong { font-size: 17px; letter-spacing: -.04em; }
+        .empty p { color: #788477; font-size: 12px; line-height: 1.8; margin: 9px 0 0; }
+        .result-content { display: none; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; font-size: 14px; color: #344337; margin-top: 28px; position: relative; z-index: 1; }
+        .result-content.show { display: block; animation: rise .45s ease both; }
+        .loading { display: none; min-height: 405px; align-items: center; justify-content: center; flex-direction: column; gap: 16px; color: var(--green); position: relative; z-index: 1; }
+        .loading.show { display: flex; }
+        .spinner { width: 34px; height: 34px; border: 3px solid rgba(49,93,67,.16); border-top-color: var(--green); border-radius: 50%; animation: spin .8s linear infinite; }
+        .loading span { font-size: 12px; font-weight: 700; }
+        .error { display: none; color: #a34b3e; background: #fff0eb; padding: 13px 15px; border-radius: 12px; margin-top: 18px; font-size: 12px; line-height: 1.6; }
+        .error.show { display: block; }
+        footer { text-align: center; color: #9ba197; font-size: 11px; margin-top: 27px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 760px) {
+            .page { width: min(100% - 28px, 540px); padding-top: 18px; }
+            .hero { padding: 52px 0 30px; }
+            .layout { grid-template-columns: 1fr; }
+            .panel { padding: 22px; border-radius: 20px; }
+            .result-panel { min-height: 420px; }
+            .empty, .loading { min-height: 310px; }
+            .top-note { font-size: 10px; }
         }
-        h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.5rem); }
-        p { margin: 1rem 0 0; color: #667085; }
-        strong { color: #6c5ce7; }
     </style>
 </head>
 <body>
-<main>
-    <h1>Hello <strong>Render!</strong></h1>
-    <p>Spring Boot 4 · Spring MVC · Thymeleaf</p>
-</main>
+<div class="page">
+    <header>
+        <div class="brand"><span class="brand-mark">✳</span> lunch mate</div>
+        <div class="top-note">A LITTLE HELP FOR YOUR LUNCH</div>
+    </header>
+
+    <section class="hero">
+        <div class="eyebrow"><i></i> YOUR DAILY LUNCH COMPANION</div>
+        <h1>오늘 점심,<br><span>고민은 맡겨요.</span></h1>
+        <p>취향과 기분을 알려주면 AI가 오늘의 메뉴를 골라드릴게요.<br>고민하는 시간은 줄이고, 맛있는 점심을 즐겨보세요.</p>
+    </section>
+
+    <main class="layout">
+        <section class="panel">
+            <div class="panel-heading">
+                <h2>오늘의 취향 입력</h2>
+                <span class="step">01 / YOUR TASTE</span>
+            </div>
+            <form id="menuForm">
+                <div class="field">
+                    <div class="field-head"><label>어떤 음식이 끌리나요?</label><span class="hint">하나 선택</span></div>
+                    <div class="chips" data-group="style">
+                        <button class="chip active" type="button" data-value="상관없음">아무거나</button>
+                        <button class="chip" type="button" data-value="한식">한식</button>
+                        <button class="chip" type="button" data-value="일식">일식</button>
+                        <button class="chip" type="button" data-value="중식">중식</button>
+                        <button class="chip" type="button" data-value="양식">양식</button>
+                        <button class="chip" type="button" data-value="분식">분식</button>
+                    </div>
+                    <input type="hidden" name="style" value="상관없음">
+                </div>
+
+                <div class="field">
+                    <div class="field-head"><label>오늘의 기분은?</label><span class="hint">하나 선택</span></div>
+                    <div class="chips" data-group="mood">
+                        <button class="chip active" type="button" data-value="든든하고 맛있는 메뉴">든든하게 🍚</button>
+                        <button class="chip" type="button" data-value="가볍고 산뜻한 메뉴">가볍게 🥗</button>
+                        <button class="chip" type="button" data-value="매콤하고 자극적인 메뉴">매콤하게 🌶️</button>
+                        <button class="chip" type="button" data-value="따뜻하고 편안한 메뉴">따뜻하게 🍲</button>
+                        <button class="chip" type="button" data-value="색다르고 특별한 메뉴">색다르게 ✨</button>
+                    </div>
+                    <input type="hidden" name="mood" value="든든하고 맛있는 메뉴">
+                </div>
+
+                <div class="field">
+                    <div class="field-head"><label for="budget">예산은 어느 정도인가요?</label></div>
+                    <input id="budget" name="budget" value="1인 1만 원 내외" maxlength="80" placeholder="예: 1인 8,000원 이하">
+                </div>
+
+                <div class="field">
+                    <div class="field-head"><label for="avoid">먹고 싶지 않은 음식</label><span class="hint">선택 사항</span></div>
+                    <input id="avoid" name="avoid" maxlength="150" placeholder="예: 밀가루, 해산물, 고수">
+                </div>
+
+                <div class="field">
+                    <div class="field-head"><label for="memo">추가 요청</label><span class="hint">선택 사항</span></div>
+                    <textarea id="memo" name="memo" maxlength="300" placeholder="예: 혼밥하기 좋은 메뉴, 빨리 먹을 수 있는 음식"></textarea>
+                </div>
+
+                <button class="submit" id="submitButton" type="submit">
+                    <span>✳</span> 오늘의 점심 추천받기 <span>→</span>
+                </button>
+            </form>
+        </section>
+
+        <section class="panel result-panel" aria-live="polite">
+            <div class="result-top">
+                <h2>오늘의 메뉴 픽</h2>
+                <span class="ai-tag">POWERED BY GROQ AI</span>
+            </div>
+            <div class="empty" id="emptyState">
+                <div class="bowl">🍱</div>
+                <strong>오늘은 어떤 메뉴가 좋을까요?</strong>
+                <p>왼쪽에서 취향을 선택하고 버튼을 눌러보세요.<br>당신을 위한 점심 메뉴가 도착합니다.</p>
+            </div>
+            <div class="loading" id="loadingState">
+                <div class="spinner"></div>
+                <span>오늘의 메뉴를 고르고 있어요...</span>
+            </div>
+            <div class="result-content" id="resultContent"></div>
+            <div class="error" id="errorMessage"></div>
+        </section>
+    </main>
+    <footer>Made with a little help from AI · Spring Boot + Groq</footer>
+</div>
+
+<script>
+    document.querySelectorAll('.chips').forEach(group => {
+        group.addEventListener('click', event => {
+            const button = event.target.closest('.chip');
+            if (!button) return;
+            group.querySelectorAll('.chip').forEach(chip => chip.classList.remove('active'));
+            button.classList.add('active');
+            document.querySelector('input[name="' + group.dataset.group + '"]').value = button.dataset.value;
+        });
+    });
+
+    const form = document.getElementById('menuForm');
+    const submitButton = document.getElementById('submitButton');
+    const emptyState = document.getElementById('emptyState');
+    const loadingState = document.getElementById('loadingState');
+    const resultContent = document.getElementById('resultContent');
+    const errorMessage = document.getElementById('errorMessage');
+
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const values = Object.fromEntries(new FormData(form).entries());
+
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<span>✳</span> 메뉴를 고르는 중...';
+        emptyState.style.display = 'none';
+        resultContent.classList.remove('show');
+        errorMessage.classList.remove('show');
+        loadingState.classList.add('show');
+
+        try {
+            const response = await fetch('/api/menu/recommend', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(values)
+            });
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || data.message || data.title || '추천 요청에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+            }
+
+            resultContent.textContent = data.recommendation;
+            resultContent.classList.add('show');
+        } catch (error) {
+            errorMessage.textContent = error.message || '일시적인 오류가 발생했습니다.';
+            errorMessage.classList.add('show');
+            emptyState.style.display = 'flex';
+        } finally {
+            loadingState.classList.remove('show');
+            submitButton.disabled = false;
+            submitButton.innerHTML = '<span>✳</span> 오늘의 점심 추천받기 <span>→</span>';
+        }
+    });
+</script>
 </body>
 </html>
