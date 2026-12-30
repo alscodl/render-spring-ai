@@ -1,4 +1,6 @@
 # Lunch Mate — 오늘 뭐 먹지?
+<img width="976" height="906" alt="image" src="https://github.com/user-attachments/assets/1e6bc5a3-16da-4617-889a-d45be94849fa" />
+<img width="1093" height="681" alt="image" src="https://github.com/user-attachments/assets/8084409c-5332-4f47-8abb-f84bc68f13aa" />
 
 Spring Boot와 Groq의 OpenAI 호환 API를 연결해 점심 메뉴를 추천하는 웹 애플리케이션입니다.
 
